@@ -138,3 +138,33 @@ const observer = new IntersectionObserver(
 );
  
 projects.forEach((project) => observer.observe(project));
+
+// Underline the header link of the section currently in view (scrolling down or up)
+const spySections = document.querySelectorAll("section[id]");
+const spyLinks = document.querySelectorAll(".nav-link");
+ 
+function updateActiveLink() {
+  // a section counts as "current" once its top passes this line
+  const line = window.innerHeight * 0.35;
+  let current = spySections[0].id;
+ 
+  spySections.forEach((section) => {
+    if (section.getBoundingClientRect().top <= line) {
+      current = section.id;
+    }
+  });
+ 
+  // at the very bottom of the page, the last section (contact) should win
+  const atBottom =
+    window.innerHeight + window.scrollY >=
+    document.documentElement.scrollHeight - 2;
+  if (atBottom) current = spySections[spySections.length - 1].id;
+ 
+  spyLinks.forEach((link) => {
+    link.classList.toggle("active", link.getAttribute("href") === `#${current}`);
+  });
+}
+ 
+window.addEventListener("scroll", updateActiveLink, { passive: true });
+window.addEventListener("resize", updateActiveLink);
+updateActiveLink();
